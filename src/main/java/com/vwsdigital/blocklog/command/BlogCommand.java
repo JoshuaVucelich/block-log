@@ -1,7 +1,6 @@
 package com.vwsdigital.blocklog.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.vwsdigital.blocklog.BlockLog;
 import com.vwsdigital.blocklog.db.BlockLogQueries;
@@ -9,7 +8,10 @@ import com.vwsdigital.blocklog.db.BlockLogWriter;
 import com.vwsdigital.blocklog.db.Filter;
 import com.vwsdigital.blocklog.db.LoggedChange;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
@@ -21,7 +23,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,19 +46,19 @@ public final class BlogCommand {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(literal("blog")
-			.requires(src -> src.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.executes(BlogCommand::help)
 			.then(literal("help").executes(BlogCommand::help))
 			.then(literal("status").executes(BlogCommand::status))
 			.then(literal("flush").executes(BlogCommand::flush))
 			.then(literal("search")
 				.executes(ctx -> search(ctx, ""))
-				.then(argument("params", StringArgumentType.greedyString())
-					.executes(ctx -> search(ctx, StringArgumentType.getString(ctx, "params")))))
+				.then(argument("params", StringArgument.greedyString())
+					.executes(ctx -> search(ctx, StringArgument.getString(ctx, "params")))))
 			.then(literal("rollback")
 				.executes(ctx -> rollback(ctx, ""))
-				.then(argument("params", StringArgumentType.greedyString())
-					.executes(ctx -> rollback(ctx, StringArgumentType.getString(ctx, "params")))))
+				.then(argument("params", StringArgument.greedyString())
+					.executes(ctx -> rollback(ctx, StringArgument.getString(ctx, "params")))))
 			.then(literal("inspect")
 				.executes(ctx -> inspect(ctx, BlockPos.containing(ctx.getSource().getPosition())))
 				.then(argument("pos", BlockPosArgument.blockPos())
